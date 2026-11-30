@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
-    "test": "node tests/media-meta.mjs && node tests/plant-meta.mjs && node tests/player-click.mjs",
+    "test": "node tests/media-meta.mjs && node tests/plant-meta.mjs && node tests/global-skills.mjs && node tests/player-click.mjs",
     "dev": "astro dev",
     "start": "astro dev",
     "stop": "astro dev stop",

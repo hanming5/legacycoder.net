@@ -2,8 +2,8 @@
 
 Coding agents run on Morph Cloud VMs at the instance layer — no devbox
 service, no Python CLI. One **task instance** per task, started fresh from
-a **warm snapshot** (toolchain + repo + `node_modules`), driven by
-**opencode**, TTL'd so nothing runs forever.
+a **warm snapshot** (toolchain + repo + `node_modules` + global skills),
+driven by **opencode**, TTL'd so nothing runs forever.
 
 Requires `MORPH_API_KEY` and `MORPH_GIT_TOKEN` in the environment and a
 logged-in local opencode.
@@ -70,6 +70,9 @@ npm run morph:sweep -- --all  # delete the latest warm snapshot too
 
 ## Rules
 
+- `morph:warm` copies `~/.agents/skills` into the warm snapshot, where
+  opencode loads them as global skills. Keep secrets out of them.
+  Launches warn when local skills differ from the snapshot's.
 - Never put secrets in the warm snapshot's layers, and never snapshot a
   task instance — task disks carry per-run credentials. Hot boxes carry
   the same per-run secrets on a paused disk, deliberately longer-lived;

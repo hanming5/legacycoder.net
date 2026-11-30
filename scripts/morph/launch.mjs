@@ -18,6 +18,7 @@ import {
   latestWarmSnapshot,
   shellQuote,
 } from "./client.mjs";
+import { SKILLS_METADATA_KEY, collectSkillFiles, skillsDigest } from "./global-skills.mjs";
 
 export function requireGitToken() {
   const token = process.env.MORPH_GIT_TOKEN;
@@ -100,6 +101,11 @@ export async function resolveSnapshot(client, snapshotId) {
   console.log(
     `Warm snapshot: ${snapshot.id}${age !== undefined ? ` (${age} days old${age > 30 ? " - consider npm run morph:warm" : ""})` : ""}`,
   );
+  const skills = collectSkillFiles();
+  const localSkills = skills.length ? skillsDigest(skills) : "none";
+  if ((snapshot.metadata?.[SKILLS_METADATA_KEY] ?? "none") !== localSkills) {
+    console.log("Global skills changed since this snapshot was built - npm run morph:warm bakes them in.");
+  }
   return snapshot;
 }
 

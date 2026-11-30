@@ -20,9 +20,10 @@ Zed. Instance-native — no devbox service, no Python CLI (ADR-0006).
 ## Vocabulary
 
 - **Warm snapshot** — the prebuilt VM image tasks start from: toolchain
-  (node, git, tmux, opencode) + repo clone + `node_modules`. No secrets,
-  no running dev server. Found by metadata (`purpose: warm-dev`), latest
-  ready one wins.
+  (node, git, tmux, opencode) + repo clone + `node_modules` + global
+  skills (`~/.agents/skills`, copied to `/root/.agents/skills`). No
+  secrets, no running dev server. Found by metadata (`purpose: warm-dev`),
+  latest ready one wins.
 - **Hot box** — a paused, wake-on-SSH instance made by `npm run morph:hot` for
   working from a phone: caught up to main, credentials on disk, dev
   server running, opencode TUI open in the agent session. An SSH app
