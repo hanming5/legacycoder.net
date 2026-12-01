@@ -30,6 +30,26 @@ assert.deepEqual(
   { name: 'Mokkie', url: undefined },
 );
 assert.deepEqual(parseArtist(undefined), { name: 'Unknown' });
+// Verbatim Commons values: {{Unknown|author}} hides a duplicate label, a bare
+// external link renders as "[1]", and names carry HTML entities.
+assert.deepEqual(parseArtist('Unknown author<span style="display: none;">Unknown author</span>'), {
+  name: 'Unknown author',
+  url: undefined,
+});
+assert.deepEqual(
+  parseArtist(
+    'Kurt Stüber <a rel="nofollow" class="external autonumber" href="http://www.kurtstueber.de/">[1]</a>',
+  ),
+  { name: 'Kurt Stüber', url: 'http://www.kurtstueber.de/' },
+);
+assert.deepEqual(
+  parseArtist(
+    '<a rel="nofollow" class="external text" href="http://www.hear.org/starr/">Forest &amp; Kim Starr</a>',
+  ),
+  { name: 'Forest & Kim Starr', url: 'http://www.hear.org/starr/' },
+);
+// Numeric entities and nbsp decode too.
+assert.deepEqual(parseArtist('O&#39;Brien&#xA0;&lt;Jr.&gt;'), { name: "O'Brien <Jr.>", url: undefined });
 
 assert.equal(spdxLicense('CC BY-SA 4.0'), 'CC-BY-SA-4.0');
 assert.equal(spdxLicense('CC BY 2.0'), 'CC-BY-2.0');

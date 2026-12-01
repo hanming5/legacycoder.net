@@ -94,20 +94,33 @@ async function wikipediaPage(name, fetchImpl) {
   };
 }
 
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+function decodeEntities(text) {
+  return text.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (entity, code) => {
+    if (code[0] !== '#') return ENTITIES[code.toLowerCase()] ?? entity;
+    const point = /^#x/i.test(code) ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+    return point <= 0x10ffff ? String.fromCodePoint(point) : entity;
+  });
+}
+
 // Strip an extmetadata HTML value (e.g. Artist) down to text plus the first
 // link, which on Commons is the author's user page.
 export function parseArtist(html) {
   if (!html) return { name: 'Unknown' };
-  const raw = html.match(/href="([^"]+)"/)?.[1];
-  const decoded = raw
-    ?.replace(/&amp;/g, '&')
-    .replace(/&#0?39;/g, "'")
-    .replace(/&quot;/g, '"');
+  // {{Unknown|author}} repeats its label in a hidden span.
+  const visible = html.replace(/<(\w+)[^>]*\bstyle="[^"]*display:\s*none[^"]*"[^>]*>[\s\S]*?<\/\1>/gi, '');
+  const raw = visible.match(/href="([^"]+)"/)?.[1];
+  const decoded = raw && decodeEntities(raw);
   // A redlink is a page that doesn't exist — no point crediting a URL that
   // renders an empty edit form.
   const href = decoded?.includes('redlink=1') ? undefined : decoded;
-  const name = html
-    .replace(/<[^>]+>/g, '')
+  const name = decodeEntities(
+    visible
+      // A bare external link renders as a footnote number ("[1]"): keep its URL, drop the label.
+      .replace(/<a\b[^>]*\bclass="[^"]*\bautonumber\b[^"]*"[^>]*>[\s\S]*?<\/a>/gi, '')
+      .replace(/<[^>]+>/g, ''),
+  )
     .replace(/\s+/g, ' ')
     .trim();
   const url = !href
